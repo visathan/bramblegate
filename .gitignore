@@ -1,0 +1,18 @@
+# Signing keys and service config stay out of the repository
+*.keystore
+*.jks
+*.p12
+keystore.properties
+google-services.json
+.env
+
+# Build output
+.gradle/
+build/
+local.properties
+*.apk
+*.aab
+
+.idea/
+*.iml
+.DS_Store
