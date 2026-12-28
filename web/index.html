@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Bramblegate</title>
+<meta name="claude:search" content="Bramblegate is a playable lane battle game. Drag matching woodland critters together to evolve them, send them down four lanes, and break enemy forts across 36 stages in three worlds with bosses, lane hazards, spells and upgrades. Collect and train eight critter families, pick a team of four, evolve two or three heroes into one new hero, find relics in chests, earn achievements, play an endless mode and finish daily quests. Bright hand-drawn cartoon look. A merge tower-defense and castle-siege game in the style of Fort Conquer.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<style>
+@font-face{font-family:Lilita;src:url(lilita.woff2) format("woff2");font-display:swap}
+@font-face{font-family:Nunito;src:url(nunito.woff2) format("woff2");font-weight:400 900;font-display:swap}
+:root{color-scheme:light;--ink:#35183a;--sun:#ffd23e;--red:#e8493f;--paper:#fff3d6;--plum:#5b2c5c;--l:env(safe-area-inset-left,0px);--r:env(safe-area-inset-right,0px);--t:env(safe-area-inset-top,0px);--b:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;margin:0;overflow:hidden;background:var(--plum);color:var(--ink);font:700 16px/1.4 Nunito,system-ui,sans-serif;user-select:none;-webkit-user-select:none}
+[hidden]{display:none!important}
+h1,h2,b,button,.num{font-family:Lilita,"Arial Rounded MT Bold",sans-serif;font-weight:400}
+h1,h2,p{margin:0}
+button{border:3px solid var(--ink);border-radius:14px;background:var(--sun);color:var(--ink);min-height:44px;padding:4px 16px;font-size:18px;box-shadow:0 4px 0 var(--ink);cursor:pointer}
+button:active{transform:translateY(3px);box-shadow:0 1px 0 var(--ink)}
+button:focus-visible{outline:4px solid #fff;outline-offset:2px}
+button:disabled{background:#cdb9a8;color:#6d5464;cursor:default}
+#home{position:absolute;inset:0;display:flex;flex-direction:column;background:var(--plum)}
+.tab{flex:1;overflow-y:auto;overflow-x:hidden;background:var(--paper)}
+#tPlay{background:var(--plum);color:var(--paper)}#upsBand{background:var(--sun)}#tHero{background:#ffcf9e}#tDaily{background:#7fd0ee}#tRel{background:#e3b8e8}
+#top{position:relative;height:clamp(158px,46vh,500px)}
+#top canvas{position:absolute;inset:0;width:100%;height:100%}
+#top h1{position:absolute;left:0;right:0;top:calc(12px + var(--t));text-align:center;font-size:clamp(38px,9vw,80px);line-height:1;color:#fff;-webkit-text-stroke:10px var(--ink);paint-order:stroke fill;text-shadow:0 6px 0 var(--ink)}
+.band{max-width:1120px;margin:auto;padding:18px calc(var(--r) + 18px) 26px calc(var(--l) + 18px)}
+.tab>.band:first-child{padding-top:calc(var(--t) + 18px)}
+.head{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;justify-content:space-between;margin-bottom:14px}
+h2{font-size:28px;line-height:1.1}h3{margin:0;font:400 21px/1.15 Lilita,sans-serif}
+.go{flex:none;font-size:24px;min-height:56px;padding:6px 28px;background:var(--red);color:#fff}
+#worlds{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:14px}
+#worlds button{font-size:17px;line-height:1.1;padding:6px;background:var(--paper)}#worlds button.on{background:var(--sun)}
+#worlds button:disabled,#stages button:disabled{background:#7d5080;color:#d3bad1}
+#stages{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+@media(min-width:560px){#stages{grid-template-columns:repeat(6,1fr)}}@media(min-width:1000px){#stages{grid-template-columns:repeat(12,1fr)}}
+#stages button{padding:4px;min-height:66px;font-size:25px;line-height:1;background:var(--paper)}
+#stages button.boss:not(:disabled){background:#ff9a4a}
+#stages button.on{background:var(--sun)!important;outline:4px solid #fff}
+#stages small{display:block;height:16px;margin-top:4px}
+#endless,#rush{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;margin-top:26px;padding-top:20px;border-top:3px solid #7d5080}
+.star{display:inline-block;width:15px;height:15px;margin:0 1px;background:#0003;clip-path:polygon(50% 0,62% 35%,100% 38%,70% 60%,81% 97%,50% 76%,19% 97%,30% 60%,0 38%,38% 35%)}
+.star.got{background:var(--red)}
+.gold{display:inline-flex;align-items:center;gap:7px;font-size:24px}
+.gold i,.coin{display:inline-block;width:24px;height:24px;border-radius:50%;background:#ffb01f;border:3px solid var(--ink);box-shadow:inset 0 0 0 3px #ffe79a;vertical-align:-5px}
+.coin{width:19px;height:19px;border-width:2px;vertical-align:-3px;margin-right:5px;box-shadow:inset 0 0 0 2px #ffe79a}
+#ups{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:18px 32px}
+#ups div,.quest{display:grid;grid-template-columns:1fr auto;align-items:center;gap:2px 12px}
+#ups b{font-size:20px}#ups p{font-size:15px;line-height:1.3}#ups button{grid-column:2;grid-row:1/3;background:var(--paper);min-width:98px}
+#team{display:block;width:100%;height:112px;margin-bottom:14px;background:#b7c94c;border:3px solid var(--ink);border-radius:18px}
+#kinds{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,320px),1fr));gap:26px 32px}
+#kinds canvas{display:block;width:100%;height:84px;margin-bottom:4px}
+#kinds p{font-size:15px;line-height:1.35}#kinds .row{display:flex;gap:10px;margin-top:8px}#kinds button{flex:1;font-size:16px;padding:4px 8px}
+#kinds button.in{background:#8fd46a}#kinds .buy{background:var(--red);color:#fff}#kinds .buy:disabled{background:#cdb9a8;color:#6d5464}
+#gifts{display:grid;grid-template-columns:repeat(7,1fr);gap:8px;margin:12px 0 16px}
+#gifts div{border:3px solid var(--ink);border-radius:12px;background:var(--paper);text-align:center;padding:6px 2px;font:400 17px/1.2 Lilita,sans-serif}
+#gifts small{display:block;font:800 13px/1.2 Nunito,sans-serif}#gifts .got{background:#4c9cc0}#gifts .now{background:var(--sun);outline:4px solid #fff}
+#quests{display:grid;gap:18px}#goals{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:18px 32px}
+#heroes{max-width:640px}
+.switch{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:18px}.switch button{background:var(--paper);font-size:20px}.switch button[aria-pressed=true]{background:var(--red);color:#fff}
+#roster,#parts{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:12px;margin-bottom:22px}#parts{margin-top:14px;grid-template-columns:repeat(3,1fr)}@media(min-width:620px){#parts{grid-template-columns:repeat(6,1fr)}}
+#roster button,#parts button{padding:4px 2px 6px;font-size:14px;line-height:1.15;background:var(--paper)}#roster button[aria-pressed=true],#parts button[aria-pressed=true]{background:var(--sun);outline:4px solid #fff}#roster button.evo{background:#e3b8e8}#roster button.evo[aria-pressed=true]{background:var(--sun)}
+#roster canvas,#parts canvas{display:block;width:100%;height:78px}#parts button small{display:block;font:800 13px/1.3 Nunito,sans-serif}
+#evo{display:grid;gap:6px 26px;align-items:start;grid-template-columns:minmax(0,1fr)}@media(min-width:620px){#evo{grid-template-columns:220px minmax(0,1fr)}}
+#evo canvas{display:block;width:200px;height:210px;margin:auto}#evo .go{margin-top:12px}#evo h3{font-size:28px}
+#show{display:block;width:100%;max-width:340px;height:min(240px,44vh);margin:auto}
+textarea{width:100%;height:92px;font:14px/1.3 monospace;border:3px solid var(--ink);border-radius:12px;padding:8px;background:#fff;color:var(--ink);user-select:text;-webkit-user-select:text;margin-top:10px}
+#heroes article{display:grid;grid-template-columns:104px 1fr;gap:2px 14px;align-items:center}#heroes canvas{width:104px;height:116px;grid-row:1/4}#heroes p{font-size:15px;line-height:1.35}#heroes button{font-size:16px;margin-top:6px;justify-self:start}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:7px 18px;margin:10px 0 6px;font-size:15px;line-height:1.25}.stats div{display:grid;grid-template-columns:1fr auto;gap:0 6px}.stats dt,.stats dd{margin:0}.stats dd{font-family:Lilita,sans-serif;font-weight:400;font-size:17px}
+.stats i{grid-column:1/3;height:8px;border-radius:4px;background:linear-gradient(var(--red),var(--red)) 0/calc(var(--v)*100%) 100% no-repeat #35183a30}
+.more{margin:6px 0 2px;padding-left:18px;font-size:15px;line-height:1.35}#heroes .wide{grid-column:1/3;margin-top:8px}.bar.xp{height:24px}.bar.xp span{line-height:19px;font-size:14px}
+#kinds article{position:relative}.forms{position:absolute;top:0;left:0;right:0;height:86px;display:grid;grid-template-columns:repeat(5,1fr)}#kinds .forms button{border:3px solid transparent;background:none;box-shadow:none;padding:0;border-radius:14px}#kinds .forms button:active{transform:none}#kinds .forms button[aria-pressed=true]{border-color:var(--red);background:#e8493f1f}
+.vol{display:grid;grid-template-columns:76px 1fr;gap:12px;align-items:center;margin-top:14px;text-align:left;font:400 19px Lilita,sans-serif}.vol input{width:100%;height:44px;accent-color:var(--red);margin:0}
+button.in{background:#8fd46a}
+#chests{display:flex;flex-wrap:wrap;gap:12px 18px;align-items:center;margin-bottom:24px}#chests canvas{width:96px;height:88px}#chests div{flex:1 1 180px}
+#relics{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:18px 32px}
+#relics article{display:grid;grid-template-columns:64px 1fr auto;gap:2px 12px;align-items:center}#relics canvas{width:64px;height:64px;grid-row:1/3}#relics p{font-size:15px;line-height:1.3;grid-column:2}#relics button{grid-column:3;grid-row:1/3;font-size:16px;min-width:84px;padding:4px 8px}
+#snd{position:absolute;right:calc(10px + var(--r));bottom:14px;font-size:15px;padding:2px 12px}.quest .bar{grid-column:1;height:22px}.quest .bar span{line-height:17px}.quest button{grid-column:2;grid-row:1/3;min-width:98px}
+nav{display:grid;grid-template-columns:repeat(5,1fr);background:var(--ink);padding:5px var(--r) calc(5px + var(--b)) var(--l)}
+nav button{white-space:nowrap;border:0;border-radius:12px;box-shadow:none;background:none;color:var(--paper);font-size:17px;padding:4px 0;margin:0 2px}@media(max-width:480px){nav button{font-size:15px}nav .dot::after{width:9px;height:9px;margin-left:2px}}
+nav button:active{transform:none;box-shadow:none}nav button[aria-current=true]{background:var(--sun);color:var(--ink)}
+nav .dot::after{content:"";display:inline-block;width:11px;height:11px;border-radius:50%;background:var(--red);border:2px solid #fff;margin-left:6px}
+#game{position:absolute;inset:0;overflow:hidden}
+#cv{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
+#hud{position:absolute;left:calc(8px + var(--l));right:calc(8px + var(--r));top:calc(6px + var(--t));display:grid;grid-template-columns:1fr auto 1fr;gap:10px;align-items:center;pointer-events:none}
+.bar{height:26px;border:3px solid var(--ink);border-radius:13px;background:#6b3b55;overflow:hidden;position:relative}
+.bar i{position:absolute;inset:0;background:#46b1e0;transform-origin:left}
+.bar.foe i{background:var(--red);transform-origin:right}
+.bar span{position:absolute;inset:0;text-align:center;color:#fff;font:400 15px/21px Lilita,sans-serif;white-space:nowrap}
+#mid{display:flex;gap:8px;align-items:center;pointer-events:auto}
+#mid button{padding:0 10px;font-size:15px;box-shadow:0 3px 0 var(--ink)}
+#spells{position:absolute;right:calc(8px + var(--r));bottom:calc(8px + var(--b));display:flex;gap:8px}
+#spells button{position:relative;overflow:hidden;width:84px;height:62px;padding:2px;font-size:15px;line-height:1.05;background:#d5b7e8}
+#spells button i{position:absolute;left:0;bottom:0;width:100%;background:var(--c);transform-origin:bottom;height:100%}
+#spells button span{position:relative}
+#spells button.aim{outline:4px solid #fff}#heroB canvas{position:absolute;inset:0;width:100%;height:100%}#heroB span{position:absolute!important;left:0;right:0;bottom:2px;color:#fff;font-size:14px;-webkit-text-stroke:4px var(--ink);paint-order:stroke fill}#heroB{background:#8f6f9c!important}#heroB.ready{background:#8fd46a!important}
+#tip{position:absolute;left:50%;transform:translateX(-50%);width:max-content;max-width:min(92%,520px);padding:7px 16px;border-radius:14px;background:var(--ink);color:#fff;text-align:center;font-size:16px;pointer-events:none}
+.over{position:absolute;inset:0;z-index:5;background:#35183ab0;display:grid;place-items:center;padding:12px;overflow:auto}
+.card{width:min(420px,100%);background:var(--paper);border:4px solid var(--ink);border-radius:24px;box-shadow:0 8px 0 var(--ink);padding:20px;text-align:center}
+.card h2{font-size:34px}.card .star{width:46px;height:46px;margin:10px 4px 4px}.card .row{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:16px}.card .gold{justify-content:center;margin-top:6px}
+@media(max-width:619px){#spells{display:grid;gap:7px}#spells button{height:41px;min-height:41px;width:88px}#heroB span{bottom:0}}
+@media(max-height:460px) and (min-width:620px){#spells button{width:66px;height:56px;font-size:14px}#mid button{min-height:44px}}
+
+/* ---------- finish: light from above, on every raised thing ---------- */
+button{border-radius:16px;background-image:linear-gradient(#ffffff8c,#ffffff1a 46%,#0000 47%,#7a1f5a2b);box-shadow:inset 0 2px 0 #ffffffa6,inset 0 -3px 0 #7a1f5a2e,0 4px 0 var(--ink),0 8px 14px #35183a40;transition:transform .08s,box-shadow .08s}
+button:active{transform:translateY(3px);box-shadow:inset 0 2px 0 #ffffffa6,0 1px 0 var(--ink)}
+button:disabled{background-image:none;box-shadow:inset 0 2px 0 #ffffff4d,0 3px 0 var(--ink)}
+.go,.switch button[aria-pressed=true],#kinds .buy:not(:disabled){text-shadow:0 2px 0 #7a1420}
+#home,#game{background:#4a2349}
+.tab{background-image:radial-gradient(#ffffff2e 2.5px,transparent 3px),radial-gradient(#ffffff2e 2.5px,transparent 3px);background-size:34px 34px;background-position:0 0,17px 17px}
+#tPlay{background:linear-gradient(#5f2f63,#3f1c46)}#tHero{background-color:#ffc88e}#tDaily{background-color:#74c8ec}#tRel{background-color:#dcaee6}#tCrit{background-color:#ffecc2}
+#upsBand{background:#ffd23e linear-gradient(#ffe27a,#ffc42e);box-shadow:0 4px 0 #35183a33}
+#top{overflow:hidden;box-shadow:0 5px 0 var(--ink)}
+#top h1{font-size:clamp(46px,min(12.5vw,17vh),104px);-webkit-text-stroke:0;text-shadow:none;color:transparent;filter:drop-shadow(0 7px 0 #35183a) drop-shadow(0 10px 14px #35183a80)}
+#top h1 span{position:relative;display:inline-block;background:linear-gradient(#fffbe0 22%,#ffd84a 50%,#ff9a2e 82%);background-clip:text;-webkit-background-clip:text;padding:.05em .12em}
+#top h1 span::before{content:"Bramblegate";position:absolute;inset:0;padding:inherit;z-index:-1;color:var(--ink);-webkit-text-stroke:.2em var(--ink);paint-order:stroke fill}
+#top h1{z-index:0}
+h2{letter-spacing:.2px}
+.band .head h2{text-shadow:0 2px 0 #ffffff59}#tPlay h2{text-shadow:0 3px 0 #2a0f33}
+.head .gold{background:var(--ink);color:#fff;border-radius:99px;padding:3px 14px 3px 5px;font-size:21px;box-shadow:inset 0 2px 0 #0006}
+.gold i,.coin{background:radial-gradient(circle at 36% 30%,#fff6c4 8%,#ffcf3a 38%,#f09a1a 78%)}
+.go{border-radius:20px}.go:not(:disabled),#worlds button:not(:disabled),.switch button,#kinds .row button:not(:disabled),#ups button:not(:disabled),#relics button:not(:disabled),#roster button,#parts button:not(:disabled),button.in:not(:disabled),#stages button:not(:disabled),#snd{background-image:linear-gradient(#ffffff80,#ffffff14 46%,#0000 47%,#7a1f5a2b)}#play{font-size:29px;min-height:64px;padding:6px 26px 6px 14px;display:flex;align-items:center;gap:8px;animation:lift 2.4s ease-in-out infinite}#play canvas{width:46px;height:46px}
+@keyframes lift{50%{box-shadow:inset 0 2px 0 #ffffffa6,inset 0 -3px 0 #7a1f5a2e,0 4px 0 var(--ink),0 0 26px 6px #ffb03a}}
+@media(prefers-reduced-motion:reduce){#play{animation:none}button{transition:none}}
+#stages{display:block;position:relative;border:4px solid var(--ink);border-radius:26px;overflow:hidden;box-shadow:inset 0 0 0 3px #ffffff40,0 6px 0 #2a0f33}
+#trail{position:absolute;inset:0;width:100%;height:100%}
+#stages button{position:absolute;width:62px;height:62px;min-height:0;margin:-31px 0 0 -31px;border-radius:50%;padding:0;font-size:25px;background-color:var(--paper);line-height:.9;touch-action:manipulation}
+#stages button.boss{width:72px;height:72px;margin:-36px 0 0 -36px;font-size:29px}#stages button.boss:not(:disabled){background-color:#ff8a3a}
+#stages button.on{background-color:var(--sun)!important;outline:none;box-shadow:inset 0 2px 0 #fff9,0 4px 0 var(--ink),0 0 0 5px #fff,0 0 22px 9px #fff3a0b0;z-index:1}
+#stages button:disabled{background:#8d6c93;color:#e9d8ea}
+#stages small{position:absolute;left:-9px;right:-9px;bottom:-9px;height:22px;margin:0;display:flex;justify-content:center;align-items:center;filter:drop-shadow(0 0 1px var(--ink)) drop-shadow(0 1.5px 0 var(--ink)) drop-shadow(0 0 1px var(--ink))}
+#stages .star{width:19px;height:19px;margin:0 -.5px;background:#7a5a80}
+.star.got,#stages .star.got{background:linear-gradient(#fff0a0,#ffc42e 55%,#f2912a)}
+.card .star:not(.got){background:#d9c0a8}.card .star.got{filter:drop-shadow(0 3px 0 #b5601a);animation:pop .45s backwards}.card .star:nth-child(2){animation-delay:.18s}.card .star:nth-child(3){animation-delay:.36s}
+@keyframes pop{from{transform:scale(0) rotate(-60deg)}70%{transform:scale(1.3)}}
+#roster button,#parts button,#kinds article,#relics article,#ups>div,.quest,#gifts div,#heroes article,#chests{background-color:#fff6e0;border:3px solid var(--ink);border-radius:18px;box-shadow:inset 0 2px 0 #fff,inset 0 -5px 0 #e9c99a66,0 4px 0 #35183a40}
+#kinds article,#relics article,#ups>div,.quest,#heroes article,#chests{padding:12px 14px 14px}
+#kinds .forms{top:12px;left:14px;right:14px}#heroes article{box-shadow:inset 0 2px 0 #fff,0 4px 0 #35183a40}
+#roster canvas,#parts canvas{background:radial-gradient(ellipse at 50% 68%,#fff 10%,#fff0 66%)}#heroes canvas,#evo canvas{background:radial-gradient(ellipse at 50% 60%,#fffbe6 12%,#fff0 68%)}
+#roster button.evo{background-color:#e6c0f2}#roster button[aria-pressed=true],#parts button[aria-pressed=true]{background-color:var(--sun)!important}
+#ups>div{grid-template-columns:52px 1fr auto}#ups canvas{width:52px;height:52px;grid-row:1/3}#ups button{grid-column:3}#ups p{grid-column:2}
+#relics canvas{background:radial-gradient(circle,#fff 10%,#fff0 68%)}
+#team{background:none;box-shadow:inset 0 0 0 3px #ffffff59,0 4px 0 #35183a59}
+.bar{background:#4a2145;box-shadow:inset 0 3px 0 #0005}.bar i,.bar.foe i{background-image:linear-gradient(#ffffff80,#fff2 45%,#0000 46%,#0003)}
+#hud .bar{height:30px;border-radius:15px;box-shadow:0 3px 0 var(--ink),0 6px 10px #35183a66}#hud .bar span{font-size:16px;line-height:24px;-webkit-text-stroke:3px var(--ink);paint-order:stroke fill}
+#mid button{min-width:44px;font-size:17px}#pause{display:grid;place-items:center}#pause svg{display:block;width:17px;height:19px}
+nav{padding-top:6px;background:linear-gradient(#4a2349,#2a0f33);box-shadow:0 -3px 0 var(--ink),inset 0 2px 0 #ffffff26}
+nav button,nav button:active{position:relative;display:grid;justify-items:center;gap:0;font-size:14px!important;line-height:1.15;padding:2px 0 4px;background-image:none;box-shadow:none}
+nav canvas{width:36px;height:32px;opacity:.82}nav button[aria-current=true]{background:var(--sun) linear-gradient(#ffffff80,#fff0 60%);box-shadow:inset 0 2px 0 #fff9}nav button[aria-current=true] canvas{opacity:1;transform:scale(1.12) translateY(-2px)}
+nav .dot::after{position:absolute;top:1px;right:calc(50% - 25px);width:13px!important;height:13px!important;margin:0}
+#snd{width:48px;height:48px;padding:0;display:grid;place-items:center;border-radius:50%;background-color:var(--paper)}#snd svg{width:26px;height:26px}
+.over{background:radial-gradient(#5b2c5cb0,#1c0824d9)}
+.card{border-radius:30px;background:#fff3d6 linear-gradient(#fffbea,#ffe9bd);box-shadow:inset 0 0 0 4px #fff,inset 0 -8px 0 4px #eec48a80,0 9px 0 var(--ink),0 20px 40px #1c082480;animation:come .22s ease-out}
+@keyframes come{from{transform:translateY(26px) scale(.94);opacity:0}}
+@media(prefers-reduced-motion:reduce){.card,.card .star.got{animation:none!important}}
+.card h2{font-size:38px;color:#e8493f;-webkit-text-stroke:5px var(--ink);paint-order:stroke fill;color:#ffd23e;letter-spacing:.5px}
+#tip{border:2px solid #ffd98a;background:linear-gradient(#54284f,#35183a);box-shadow:0 5px 14px #1c082466}
+#spells button{border-radius:18px}#spells button>canvas{position:absolute;left:0;right:0;top:2px;margin:auto;width:42px;height:36px}#spells button:not(#heroB) span{position:absolute;left:0;right:0;bottom:3px;font-size:13px;color:#fff;-webkit-text-stroke:3.5px var(--ink);paint-order:stroke fill;white-space:nowrap}
+#heroB canvas{width:100%!important;height:100%!important;top:0!important}
+#spells button:not(#heroB){background:#6b4a73}#spells button i{background-image:linear-gradient(#ffffff70,#fff0 50%)}
+@media(max-width:619px){#spells button{height:46px;min-height:46px;width:92px}#spells button>canvas{height:27px;top:1px}}
+@media(max-height:460px) and (min-width:620px){#spells button{width:70px;height:58px}#spells button>canvas{height:34px}#spells button:not(#heroB) span{font-size:12px}}
+.vol.check{grid-template-columns:1fr auto}.vol input[type=checkbox]{width:30px;height:30px}
+</style></head><body>
+<main id="home">
+  <div class="tab" id="tPlay">
+    <div id="top"><canvas id="poster" role="img" aria-label="Woodland critters line up against the kitchen army"></canvas><h1><span>Bramblegate</span></h1><button id="snd" aria-label="Settings"><svg viewBox="0 0 24 24"><path fill="none" stroke="#35183a" stroke-width="3" stroke-linecap="round" d="M4 6h6m6 0h4M4 12h1m6 0h9M4 18h9m6 0h1"/><g fill="#e8493f" stroke="#35183a" stroke-width="2"><circle cx="13" cy="6" r="3"/><circle cx="8" cy="12" r="3"/><circle cx="16" cy="18" r="3"/></g></svg></button></div>
+    <section class="band"><div class="head" style="flex-wrap:nowrap"><h2 id="where">Stage 1</h2><button id="play" class="go"><canvas data-i="play"></canvas>Battle</button></div>
+      <div id="worlds"></div><div id="stages"><canvas id="trail"></canvas></div>
+      <div id="endless"><div><h2>Endless</h2><p id="endT"></p></div><button id="endB">Play endless</button></div>
+      <div id="rush"><div><h2>Boss rush</h2><p id="rushT"></p></div><button id="rushB">Fight</button></div></section>
+  </div>
+  <div class="tab" id="tHero" hidden><section class="band"><div class="head"><h2>Heroes</h2><span class="gold"><i></i><span class="num g"></span></span></div>
+    <div class="switch"><button id="mList">My heroes</button><button id="mEvo">Evolve</button></div>
+    <div id="listV"><div id="roster"></div><div id="heroes"></div></div>
+    <div id="evoV"><p>Pick two or three heroes to evolve into one. You keep the heroes you use.</p><div id="parts"></div><div id="evo"></div></div></section></div>
+  <div class="tab" id="tCrit" hidden><section class="band"><div class="head"><h2>Your team of four</h2><span class="gold"><i></i><span class="num g"></span></span></div>
+    <canvas id="team" role="img" aria-label="Your team"></canvas><p style="margin-bottom:16px">Tap a form to see its numbers. Range and move speed are out of 100, the length of a lane.</p><div id="kinds"></div></section></div>
+  <div class="tab" id="tRel" hidden><section id="upsBand"><div class="band"><div class="head"><h2>Upgrades</h2><span class="gold"><i></i><span class="num g"></span></span></div><div id="ups"></div></div></section><section class="band"><div class="head"><h2>Relics</h2></div>
+    <div id="chests"><canvas id="chestC" role="img" aria-label="Treasure chest"></canvas><div><h3 id="chestT"></h3><p id="chestP"></p></div><button id="chestB" class="go">Open</button></div><p id="wornT" style="margin-bottom:14px"></p><div id="relics"></div></section></div>
+  <div class="tab" id="tDaily" hidden><section class="band"><div class="head"><h2>Daily gift</h2><span class="gold"><i></i><span class="num g"></span></span></div>
+    <p id="giftT"></p><div id="gifts"></div><button id="giftB" class="go">Take gift</button><h2 style="margin:30px 0 14px">Today's quests</h2><div id="quests"></div><h2 style="margin:34px 0 14px">Achievements</h2><div id="goals"></div></section></div>
+  <nav id="nav"><button data-t="tPlay"><canvas data-i="play"></canvas>Play</button><button data-t="tHero"><canvas data-i="helm"></canvas>Heroes</button><button data-t="tCrit"><canvas data-i="paw"></canvas>Critters</button><button data-t="tRel"><canvas data-i="chest"></canvas>Gear</button><button data-t="tDaily"><canvas data-i="cup"></canvas>Goals</button></nav>
+</main>
+<main id="game" hidden>
+  <canvas id="cv" aria-label="Battlefield. Keys 1 to 8 pick a critter, Q W E R send it down a lane."></canvas>
+  <div id="hud"><div class="bar"><i id="gateB"></i><span id="gateT"></span></div><div id="mid"><button id="pause" aria-label="Pause"><svg viewBox="0 0 17 19"><path fill="#35183a" d="M1 2q0-2 2-2h2q2 0 2 2v15q0 2-2 2H3q-2 0-2-2zM10 2q0-2 2-2h2q2 0 2 2v15q0 2-2 2h-2q-2 0-2-2z"/></svg></button><button id="fast" aria-label="Battle speed">1x</button></div><div class="bar foe"><i id="fortB"></i><span id="fortT"></span></div></div>
+  <div id="tip" role="status" hidden></div>
+  <div id="spells"></div>
+</main>
+<div class="over" id="over" hidden><div class="card" id="card"></div></div>
+<script src="sim.js"></script><script src="art.js"></script><script src="sound.js"></script><script src="main.js"></script>
+</body></html>
